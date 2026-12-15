@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-7413
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.electricallinecrewdispatch.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-7413")
+  (:iri-base "https://itonami.cloud/ns/electrical-line-crew-dispatch#")
+
+  (class :electrical-line-crew-dispatch/CrewDispatchRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:electrical-line-crew-dispatch/DomainGovernedArtifact])
+    (:primary-key :electrical-line-crew-dispatch/entityId)
+    (:required [:electrical-line-crew-dispatch/entityId :electrical-line-crew-dispatch/dispatchCode :electrical-line-crew-dispatch/scheduledStart :electrical-line-crew-dispatch/scheduledEnd :electrical-line-crew-dispatch/jobType :electrical-line-crew-dispatch/voltageClass :electrical-line-crew-dispatch/isActive])
+    (:invariant "No dispatch may proceed without an active governor directive of type 'approve' within the last 24 hours.")
+    (:meaning "governor"))
+
+  (class :electrical-line-crew-dispatch/FieldCrew
+    (:extends [:kotoba/Resource])
+    (:implements [:electrical-line-crew-dispatch/DomainGovernedArtifact])
+    (:primary-key :electrical-line-crew-dispatch/entityId)
+    (:required [:electrical-line-crew-dispatch/entityId :electrical-line-crew-dispatch/crewName :electrical-line-crew-dispatch/crewSize :electrical-line-crew-dispatch/certificationLevel :electrical-line-crew-dispatch/lastSafetyAudit :electrical-line-crew-dispatch/isAvailable])
+    (:invariant "Any safety concern flag with severityLevel >= 4 must be escalated to the governor within 15 minutes of being flagged.")
+    (:meaning "safety-escalation"))
+
+  (class :electrical-line-crew-dispatch/ServiceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:electrical-line-crew-dispatch/DomainGovernedArtifact])
+    (:primary-key :electrical-line-crew-dispatch/entityId)
+    (:required [:electrical-line-crew-dispatch/entityId :electrical-line-crew-dispatch/serviceLog :electrical-line-crew-dispatch/workDurationMinutes :electrical-line-crew-dispatch/materialsUsed :electrical-line-crew-dispatch/completionTimestamp :electrical-line-crew-dispatch/isVerified])
+    (:invariant "A dispatch record cannot transition to 'active' status unless all linked materials orders are either fulfilled or have estimatedDelivery wit")
+    (:meaning "logistics-coordinator"))
+
+  (class :electrical-line-crew-dispatch/SafetyConcernFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:electrical-line-crew-dispatch/DomainGovernedArtifact])
+    (:primary-key :electrical-line-crew-dispatch/entityId)
+    (:required [:electrical-line-crew-dispatch/entityId :electrical-line-crew-dispatch/concernType :electrical-line-crew-dispatch/severityLevel :electrical-line-crew-dispatch/flaggedAt :electrical-line-crew-dispatch/isResolved :electrical-line-crew-dispatch/resolutionNotes])
+    (:invariant "Every service record must be linked to exactly one dispatch record and must contain a non-null completionTimestamp before verification.")
+    (:meaning "audit-ledger"))
+
+  (class :electrical-line-crew-dispatch/MaterialsOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:electrical-line-crew-dispatch/DomainGovernedArtifact])
+    (:primary-key :electrical-line-crew-dispatch/entityId)
+    (:required [:electrical-line-crew-dispatch/entityId :electrical-line-crew-dispatch/orderCode :electrical-line-crew-dispatch/itemDescription :electrical-line-crew-dispatch/quantity :electrical-line-crew-dispatch/estimatedDelivery :electrical-line-crew-dispatch/isFulfilled])
+    (:invariant "A field crew may only be assigned to a dispatch if their certificationLevel is 'advanced' or 'expert' and their lastSafetyAudit is within 90")
+    (:meaning "certification-gate"))
+
+  (class :electrical-line-crew-dispatch/GovernorDirective
+    (:extends [:kotoba/Resource])
+    (:implements [:electrical-line-crew-dispatch/DomainGovernedArtifact])
+    (:primary-key :electrical-line-crew-dispatch/entityId)
+    (:required [:electrical-line-crew-dispatch/entityId :electrical-line-crew-dispatch/directiveType :electrical-line-crew-dispatch/issuedAt :electrical-line-crew-dispatch/directiveRationale :electrical-line-crew-dispatch/isEnforced])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A directive issued by the line-coord-governor to control actor behavior or escalate a concern."))
+
+  (relation :electrical-line-crew-dispatch/crewAssignedToDispatch
+    (:from :electrical-line-crew-dispatch/FieldCrew)
+    (:to :electrical-line-crew-dispatch/CrewDispatchRecord)
+    (:foreign-key :electrical-line-crew-dispatch/entityId))
+
+  (relation :electrical-line-crew-dispatch/dispatchProducesServiceRecord
+    (:from :electrical-line-crew-dispatch/CrewDispatchRecord)
+    (:to :electrical-line-crew-dispatch/ServiceRecord)
+    (:foreign-key :electrical-line-crew-dispatch/entityId))
+
+  (relation :electrical-line-crew-dispatch/serviceRecordRaisesSafetyFlag
+    (:from :electrical-line-crew-dispatch/ServiceRecord)
+    (:to :electrical-line-crew-dispatch/SafetyConcernFlag)
+    (:foreign-key :electrical-line-crew-dispatch/entityId))
+
+  (relation :electrical-line-crew-dispatch/dispatchRequiresMaterialsOrder
+    (:from :electrical-line-crew-dispatch/CrewDispatchRecord)
+    (:to :electrical-line-crew-dispatch/MaterialsOrder)
+    (:foreign-key :electrical-line-crew-dispatch/entityId))
+
+  (relation :electrical-line-crew-dispatch/governorDirectiveGovernsDispatch
+    (:from :electrical-line-crew-dispatch/GovernorDirective)
+    (:to :electrical-line-crew-dispatch/CrewDispatchRecord)
+    (:foreign-key :electrical-line-crew-dispatch/entityId))
+
+  (action :electrical-line-crew-dispatch/assign-crew-to-dispatch
+    (:target :electrical-line-crew-dispatch/CrewDispatchRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assigns an available field crew to a dispatch record, validating certification level and availability."))
+
+  (action :electrical-line-crew-dispatch/log-service-completion
+    (:target :electrical-line-crew-dispatch/ServiceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the completion of a dispatched job, capturing work duration, materials used, and verification status."))
+
+  (action :electrical-line-crew-dispatch/flag-safety-concern
+    (:target :electrical-line-crew-dispatch/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raises a safety concern flag against a service record, triggering governor review for severity level 4 or above."))
+
+  (action :electrical-line-crew-dispatch/issue-governor-directive
+    (:target :electrical-line-crew-dispatch/GovernorDirective)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a governor directive to halt, escalate, approve, or revoke a dispatch operation."))
+
+  (action :electrical-line-crew-dispatch/fulfill-materials-order
+    (:target :electrical-line-crew-dispatch/MaterialsOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a materials order as fulfilled and records the actual delivery timestamp."))
+
+)
