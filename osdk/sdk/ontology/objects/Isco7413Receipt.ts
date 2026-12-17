@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FieldCrew } from './FieldCrew.js';
-import type { ServiceRecord } from './ServiceRecord.js';
-import type { MaterialsOrder } from './MaterialsOrder.js';
-import type { GovernorDirective } from './GovernorDirective.js';
+import type { Isco7413SchemeEntry } from './Isco7413SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CrewDispatchRecord {
+export namespace Isco7413Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dispatchCode'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'jobType'
-    | 'scheduledEnd'
-    | 'scheduledStart'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'voltageClass';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly assignedCrews: $SingleLinkAccessor<FieldCrew>;
-    readonly issuingDirective: $SingleLinkAccessor<GovernorDirective>;
-    readonly materialsOrders: MaterialsOrder.ObjectSet;
-    readonly serviceRecords: ServiceRecord.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco7413SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,21 +52,9 @@ export namespace CrewDispatchRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DispatchCode'
-     */
-    readonly dispatchCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,27 +70,39 @@ export namespace CrewDispatchRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JobType'
+     *   display name: 'ReceiptId'
      */
-    readonly jobType: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ScheduledEnd'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scheduledEnd: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScheduledStart'
+     *   display name: 'RootCid'
      */
-    readonly scheduledStart: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -117,41 +118,41 @@ export namespace CrewDispatchRecord {
     /**
      *   property status: active
      *
-     *   display name: 'VoltageClass'
+     *   display name: 'VerifiedAt'
      */
-    readonly voltageClass: $PropType['string'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CrewDispatchRecord, CrewDispatchRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco7413Receipt, Isco7413Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CrewDispatchRecord.Props = keyof CrewDispatchRecord.Props,
-  > = $Osdk.Instance<CrewDispatchRecord, OPTIONS, K>;
+    K extends keyof Isco7413Receipt.Props = keyof Isco7413Receipt.Props,
+  > = $Osdk.Instance<Isco7413Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CrewDispatchRecord.Props = keyof CrewDispatchRecord.Props,
+    K extends keyof Isco7413Receipt.Props = keyof Isco7413Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CrewDispatchRecord extends $ObjectTypeDefinition {
+export interface Isco7413Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CrewDispatchRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco7413Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CrewDispatchRecord.ObjectSet;
-    props: CrewDispatchRecord.Props;
-    linksType: CrewDispatchRecord.Links;
-    strictProps: CrewDispatchRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CrewDispatchRecord';
-    description: 'A dispatch record linking a crew to a scheduled electrical line installation or repair job.';
-    displayName: 'Crew Dispatch Record';
+    objectSet: Isco7413Receipt.ObjectSet;
+    props: Isco7413Receipt.Props;
+    linksType: Isco7413Receipt.Links;
+    strictProps: Isco7413Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco7413Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-7413.';
+    displayName: 'ISCO-7413 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -159,21 +160,24 @@ export interface CrewDispatchRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedCrews: $ObjectMetadata.Link<FieldCrew, false>;
-      issuingDirective: $ObjectMetadata.Link<GovernorDirective, false>;
-      materialsOrders: $ObjectMetadata.Link<MaterialsOrder, true>;
-      serviceRecords: $ObjectMetadata.Link<ServiceRecord, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco7413SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,21 +187,9 @@ export interface CrewDispatchRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DispatchCode'
-       */
-      dispatchCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +205,39 @@ export interface CrewDispatchRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JobType'
+       *   display name: 'ReceiptId'
        */
-      jobType: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScheduledEnd'
+       *   display name: 'RepositoryAnchorId'
        */
-      scheduledEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScheduledStart'
+       *   display name: 'RootCid'
        */
-      scheduledStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,25 +253,25 @@ export interface CrewDispatchRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VoltageClass'
+       *   display name: 'VerifiedAt'
        */
-      voltageClass: $PropertyDef<'string', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CrewDispatchRecord';
+    rid: 'ri.Isco7413Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CrewDispatchRecord = {
+export const Isco7413Receipt = {
   type: 'object',
-  apiName: 'CrewDispatchRecord',
+  apiName: 'Isco7413Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CrewDispatchRecord',
+    rid: 'ri.Isco7413Receipt',
   },
-} satisfies CrewDispatchRecord & { internalDoNotUseMetadata: { rid: string } } as CrewDispatchRecord;
+} satisfies Isco7413Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco7413Receipt;
